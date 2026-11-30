@@ -109,6 +109,7 @@ class RecommendationServiceTest {
             Instructor instructor = new Instructor();
             instructor.setSchool(school);
             instructor.setName("Coach " + title);
+            instructor.setSkillLevelsTaught(new java.util.HashSet<>(java.util.List.of(SkillLevel.BEGINNER, SkillLevel.INTERMEDIATE, SkillLevel.ADVANCED)));
             instructor = instructorRepository.save(instructor);
             LessonSlot slot = new LessonSlot();
             slot.setLesson(lesson);
@@ -167,6 +168,20 @@ class RecommendationServiceTest {
         assertThat(top.getMatchScore()).isGreaterThanOrEqualTo(90);
         assertThat(top.getReasons()).contains("Matches your Beginner level", "At your preferred spot: Arugam Bay Rec",
                 "Private lesson, as you prefer", "Within your budget (LKR 5,000–10,000)");
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void eachRecommendationListsSuitableInstructorsAndTheirSlots() {
+        Long surferId = surfer(SkillLevel.BEGINNER, arugamBay, LessonType.PRIVATE, 5000, 10000);
+
+        RecommendationDto top = items(recommendationService.recommend(surferId, RecommendationService.Overrides.none(), 10)).get(0);
+
+        assertThat(top.getSuitableInstructors()).hasSize(1);
+        assertThat(top.getSuitableInstructors().get(0).get("name")).isEqualTo("Coach Beginner Private AB");
+        assertThat((List<Object>) top.getSuitableInstructors().get(0).get("reasons")).contains("Teaches Beginner surfers");
+        assertThat(top.getSlots()).hasSize(1);
+        assertThat(top.getSlots().get(0).get("spotsLeft")).isEqualTo(6);
     }
 
     @Test
