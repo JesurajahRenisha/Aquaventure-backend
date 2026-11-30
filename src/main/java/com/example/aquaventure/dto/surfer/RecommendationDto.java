@@ -140,4 +140,14 @@ public class RecommendationDto {
     @lombok.Getter
     @lombok.Setter
     private String description;
+
+    /** Instructors who teach the surfer's level, are assigned to the lesson and have open slots. */
+    @lombok.Getter
+    @lombok.Setter
+    private java.util.List<java.util.Map<String, Object>> suitableInstructors;
+
+    /** Open upcoming slots of the suitable instructors. */
+    @lombok.Getter
+    @lombok.Setter
+    private java.util.List<java.util.Map<String, Object>> slots;
 }
