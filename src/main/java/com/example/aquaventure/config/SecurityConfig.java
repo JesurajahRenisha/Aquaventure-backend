@@ -52,11 +52,12 @@ public class SecurityConfig {
                         .requestMatchers("/", "/error").permitAll()
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/uploads/images/**").permitAll()
                         .requestMatchers(HttpMethod.GET,
                                 "/api/locations", "/api/locations/*", "/api/locations/*/conditions",
                                 "/api/schools", "/api/schools/*", "/api/schools/compare",
                                 "/api/lessons/*/slots").permitAll()
-                        .requestMatchers("/api/admin/**").hasRole("PLATFORM_ADMIN")
+                        .requestMatchers("/api/admin/**").hasAnyRole("PLATFORM_ADMIN", "COMMUNITY_ADMIN")
                         .requestMatchers("/api/school/**").hasRole("SCHOOL_ADMIN")
                         .requestMatchers("/api/surfer/**").hasRole("SURFER")
                         .requestMatchers("/api/bookings/**").hasRole("SURFER")

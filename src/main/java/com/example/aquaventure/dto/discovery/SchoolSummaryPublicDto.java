@@ -99,4 +99,32 @@ public class SchoolSummaryPublicDto {
     public void setCurrency(Currency currency) {
         this.currency = currency;
     }
+
+    @lombok.Getter
+    @lombok.Setter
+    private String coverImageUrl;
+
+    @lombok.Getter
+    @lombok.Setter
+    private String region;
+
+    @lombok.Getter
+    @lombok.Setter
+    private Double rating;
+
+    @lombok.Getter
+    @lombok.Setter
+    private long reviewCount;
+
+    @lombok.Getter
+    @lombok.Setter
+    private int lessonCount;
+
+    @lombok.Getter
+    @lombok.Setter
+    private java.util.Set<com.example.aquaventure.entity.SkillLevel> skillLevels;
+
+    @lombok.Getter
+    @lombok.Setter
+    private com.example.aquaventure.entity.SchoolCategory category;
 }

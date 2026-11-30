@@ -88,4 +88,56 @@ public class RecommendationDto {
     public void setMatchReason(String matchReason) {
         this.matchReason = matchReason;
     }
+
+    @lombok.Getter
+    @lombok.Setter
+    private int matchScore;
+
+    @lombok.Getter
+    @lombok.Setter
+    private java.util.List<String> reasons;
+
+    @lombok.Getter
+    @lombok.Setter
+    private com.example.aquaventure.entity.LessonType lessonType;
+
+    @lombok.Getter
+    @lombok.Setter
+    private String imageUrl;
+
+    @lombok.Getter
+    @lombok.Setter
+    private String schoolLogoUrl;
+
+    @lombok.Getter
+    @lombok.Setter
+    private Integer durationMinutes;
+
+    @lombok.Getter
+    @lombok.Setter
+    private Integer maxParticipants;
+
+    @lombok.Getter
+    @lombok.Setter
+    private Double schoolRating;
+
+    @lombok.Getter
+    @lombok.Setter
+    private Long locationId;
+
+    @lombok.Getter
+    @lombok.Setter
+    private String region;
+
+    @lombok.Getter
+    @lombok.Setter
+    private java.time.Instant nextSlotStart;
+
+    @lombok.Getter
+    @lombok.Setter
+    private int availableSlots;
+
+    @lombok.Getter
+    @lombok.Setter
+    private String description;
 }

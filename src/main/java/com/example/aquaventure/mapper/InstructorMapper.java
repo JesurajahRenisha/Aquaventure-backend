@@ -23,6 +23,9 @@ public final class InstructorMapper {
         dto.setLanguages(new ArrayList<>(instructor.getLanguages()));
         dto.setSkillLevelsTaught(new HashSet<>(instructor.getSkillLevelsTaught()));
         dto.setActive(instructor.isActive());
+        dto.setPhone(instructor.getPhone());
+        dto.setEmail(instructor.getEmail());
+        dto.setStatus(instructor.getStatus());
         return dto;
     }
 

@@ -114,4 +114,53 @@ public class SchoolProfileDto {
     public void setLocationNames(List<String> locationNames) {
         this.locationNames = locationNames;
     }
+
+    @lombok.Getter
+    @lombok.Setter
+    private String contactPersonName;
+
+    @lombok.Getter
+    @lombok.Setter
+    private String instagramUrl;
+
+    @lombok.Getter
+    @lombok.Setter
+    private String facebookUrl;
+
+    @lombok.Getter
+    @lombok.Setter
+    private String websiteUrl;
+
+    @lombok.Getter
+    @lombok.Setter
+    private java.time.LocalTime openingTime;
+
+    @lombok.Getter
+    @lombok.Setter
+    private java.time.LocalTime closingTime;
+
+    @lombok.Getter
+    @lombok.Setter
+    private com.example.aquaventure.entity.SchoolCategory category;
+
+    @lombok.Getter
+    @lombok.Setter
+    private String region;
+
+    @lombok.Getter
+    @lombok.Setter
+    private String coverImageUrl;
+
+    @lombok.Getter
+    @lombok.Setter
+    private String businessRegistrationNumber;
+
+    @lombok.Getter
+    @lombok.Setter
+    private java.time.Instant createdAt;
+
+    @lombok.Getter
+    @lombok.Setter
+    private java.util.Map<String, Object> stats;
+
 }

@@ -92,4 +92,36 @@ public class UserSummaryDto {
     public void setNationality(String nationality) {
         this.nationality = nationality;
     }
+
+    @lombok.Getter
+    @lombok.Setter
+    private String country;
+
+    @lombok.Getter
+    @lombok.Setter
+    private String profilePictureUrl;
+
+    @lombok.Getter
+    @lombok.Setter
+    private java.time.Instant createdAt;
+
+    @lombok.Getter
+    @lombok.Setter
+    private java.time.Instant lastLoginAt;
+
+    @lombok.Getter
+    @lombok.Setter
+    private String statusReason;
+
+    @lombok.Getter
+    @lombok.Setter
+    private Long schoolId;
+
+    @lombok.Getter
+    @lombok.Setter
+    private String schoolName;
+
+    @lombok.Getter
+    @lombok.Setter
+    private String fullName;
 }

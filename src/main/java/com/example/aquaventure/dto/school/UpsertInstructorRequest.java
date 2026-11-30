@@ -93,4 +93,20 @@ public class UpsertInstructorRequest {
     public void setActive(boolean active) {
         this.active = active;
     }
+
+    @lombok.Getter
+    @lombok.Setter
+    @jakarta.validation.constraints.Size(max = 30)
+    private String phone;
+
+    @lombok.Getter
+    @lombok.Setter
+    @jakarta.validation.constraints.Email
+    @jakarta.validation.constraints.Size(max = 100)
+    private String email;
+
+    @lombok.Getter
+    @lombok.Setter
+    private com.example.aquaventure.entity.InstructorStatus status;
+
 }

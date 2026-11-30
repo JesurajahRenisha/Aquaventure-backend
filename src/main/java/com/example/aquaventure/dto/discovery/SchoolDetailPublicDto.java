@@ -116,4 +116,64 @@ public class SchoolDetailPublicDto {
     public void setEquipment(List<EquipmentDto> equipment) {
         this.equipment = equipment;
     }
+
+    @lombok.Getter
+    @lombok.Setter
+    private String coverImageUrl;
+
+    @lombok.Getter
+    @lombok.Setter
+    private String region;
+
+    @lombok.Getter
+    @lombok.Setter
+    private com.example.aquaventure.entity.SchoolCategory category;
+
+    @lombok.Getter
+    @lombok.Setter
+    private String contactPersonName;
+
+    @lombok.Getter
+    @lombok.Setter
+    private String instagramUrl;
+
+    @lombok.Getter
+    @lombok.Setter
+    private String facebookUrl;
+
+    @lombok.Getter
+    @lombok.Setter
+    private String websiteUrl;
+
+    @lombok.Getter
+    @lombok.Setter
+    private java.time.LocalTime openingTime;
+
+    @lombok.Getter
+    @lombok.Setter
+    private java.time.LocalTime closingTime;
+
+    @lombok.Getter
+    @lombok.Setter
+    private Double rating;
+
+    @lombok.Getter
+    @lombok.Setter
+    private long reviewCount;
+
+    @lombok.Getter
+    @lombok.Setter
+    private java.util.List<com.example.aquaventure.dto.portal.ReviewDto> reviews;
+
+    @lombok.Getter
+    @lombok.Setter
+    private java.util.List<com.example.aquaventure.dto.school.LessonSlotDto> upcomingSlots;
+
+    @lombok.Getter
+    @lombok.Setter
+    private java.util.List<Long> locationIds;
+
+    @lombok.Getter
+    @lombok.Setter
+    private java.util.Map<Integer, Long> ratingBreakdown;
 }

@@ -20,6 +20,11 @@ public final class EquipmentMapper {
         dto.setRentalPricePerHour(equipment.getRentalPricePerHour());
         dto.setRentalPricePerDay(equipment.getRentalPricePerDay());
         dto.setAvailable(equipment.isAvailable());
+        dto.setAvailableQuantity(equipment.getAvailableQuantity());
+        dto.setCondition(equipment.getCondition());
+        dto.setDescription(equipment.getDescription());
+        dto.setImageUrl(equipment.getImageUrl());
+        dto.setStatus(equipment.getStatus());
         return dto;
     }
 

@@ -11,7 +11,7 @@ import com.example.aquaventure.service.AdminStatsService;
 
 @RestController
 @RequestMapping("/api/admin/stats")
-@PreAuthorize("hasRole('PLATFORM_ADMIN')")
+@PreAuthorize("hasAnyRole('PLATFORM_ADMIN', 'COMMUNITY_ADMIN')")
 public class AdminStatsController {
 
     private final AdminStatsService adminStatsService;

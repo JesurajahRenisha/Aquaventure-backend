@@ -88,4 +88,53 @@ public class SurferProfileDto {
     public void setBio(String bio) {
         this.bio = bio;
     }
+
+    @lombok.Getter
+    @lombok.Setter
+    private String surfingExperience;
+
+    @lombok.Getter
+    @lombok.Setter
+    private String emergencyContactName;
+
+    @lombok.Getter
+    @lombok.Setter
+    private String emergencyContactNumber;
+
+    @lombok.Getter
+    @lombok.Setter
+    private String emergencyContactRelationship;
+
+    @lombok.Getter
+    @lombok.Setter
+    private String firstname;
+
+    @lombok.Getter
+    @lombok.Setter
+    private String lastname;
+
+    @lombok.Getter
+    @lombok.Setter
+    private String fullName;
+
+    @lombok.Getter
+    @lombok.Setter
+    private String email;
+
+    @lombok.Getter
+    @lombok.Setter
+    private String phone;
+
+    @lombok.Getter
+    @lombok.Setter
+    private String country;
+
+    @lombok.Getter
+    @lombok.Setter
+    private String profilePictureUrl;
+
+    @lombok.Getter
+    @lombok.Setter
+    private int completeness;
+
 }

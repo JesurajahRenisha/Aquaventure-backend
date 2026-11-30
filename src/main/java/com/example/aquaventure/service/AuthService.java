@@ -106,6 +106,7 @@ public class AuthService {
                 request.getBusinessRegistrationNumber(), locations, documentUrls);
     }
 
+    @Transactional
     public LoginResponse login(LoginRequest request) {
         String email = normalizeEmail(request.getEmail());
 
@@ -115,10 +116,25 @@ public class AuthService {
         if (!encoder.matches(request.getPassword(), user.getPassword())) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password");
         }
+        if (user.getDeletedAt() != null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password");
+        }
+        if (user.getStatus() == com.example.aquaventure.entity.UserStatus.BLOCKED) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "Your account has been blocked. Please contact AquaVenture support.");
+        }
+        if (user.getStatus() == com.example.aquaventure.entity.UserStatus.SUSPENDED) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "Your account is suspended" + (user.getStatusReason() != null ? ": " + user.getStatusReason() : ".")
+                            + " Please contact AquaVenture support.");
+        }
+        user.setLastLoginAt(java.time.Instant.now());
+        userRepository.save(user);
 
         String token = jwtUtil.generateToken(user);
         LoginResponse response = new LoginResponse(token, user.getId(), user.getEmail(),
                 user.getFirstname(), user.getLastname(), user.getRole());
+        response.setProfilePictureUrl(user.getProfilePictureUrl());
 
         if (user.getRole() == Role.SCHOOL_ADMIN) {
             SurfSchool school = surfSchoolService.findByOwnerUserId(user.getId());

@@ -109,4 +109,40 @@ public class SchoolCompareDto {
     public void setLocationNames(List<String> locationNames) {
         this.locationNames = locationNames;
     }
+
+    @lombok.Getter
+    @lombok.Setter
+    private String logoUrl;
+
+    @lombok.Getter
+    @lombok.Setter
+    private String coverImageUrl;
+
+    @lombok.Getter
+    @lombok.Setter
+    private String region;
+
+    @lombok.Getter
+    @lombok.Setter
+    private Double rating;
+
+    @lombok.Getter
+    @lombok.Setter
+    private long reviewCount;
+
+    @lombok.Getter
+    @lombok.Setter
+    private java.util.List<String> equipmentNames;
+
+    @lombok.Getter
+    @lombok.Setter
+    private java.time.LocalTime openingTime;
+
+    @lombok.Getter
+    @lombok.Setter
+    private java.time.LocalTime closingTime;
+
+    @lombok.Getter
+    @lombok.Setter
+    private int lessonCount;
 }

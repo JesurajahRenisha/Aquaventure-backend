@@ -89,4 +89,8 @@ public class LoginResponse {
     public void setSchoolStatus(SchoolStatus schoolStatus) {
         this.schoolStatus = schoolStatus;
     }
+
+    @lombok.Getter
+    @lombok.Setter
+    private String profilePictureUrl;
 }

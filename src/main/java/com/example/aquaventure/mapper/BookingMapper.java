@@ -33,6 +33,24 @@ public final class BookingMapper {
         dto.setCompletedAt(booking.getCompletedAt());
         dto.setCreatedAt(booking.getCreatedAt());
         dto.setEquipmentItems(items.stream().map(BookingMapper::toItemDto).toList());
+        dto.setBookingRef(booking.getBookingRef());
+        dto.setSurferId(booking.getSurfer().getId());
+        dto.setSurferName((booking.getSurfer().getFirstname() + " " + booking.getSurfer().getLastname()).trim());
+        dto.setSurferEmail(booking.getSurfer().getEmail());
+        dto.setSurferPhone(booking.getSurfer().getPhone());
+        dto.setSurferCountry(booking.getSurfer().getCountry());
+        var lesson = booking.getLessonSlot().getLesson();
+        dto.setLessonId(lesson.getId());
+        dto.setLessonType(lesson.getLessonType());
+        dto.setLessonImageUrl(lesson.getImageUrl());
+        dto.setSkillLevel(lesson.getSkillLevel());
+        dto.setDurationMinutes(lesson.getDurationMinutes());
+        var location = booking.getLessonSlot().getLocation() != null ? booking.getLessonSlot().getLocation() : lesson.getLocation();
+        dto.setLocationName(location != null ? location.getName() : null);
+        dto.setRejectionReason(booking.getStatus() == com.example.aquaventure.entity.BookingStatus.REJECTED ? booking.getSchoolResponseNote() : null);
+        dto.setCancellationReason(booking.getCancellationReason());
+        dto.setCancelledAt(booking.getCancelledAt());
+        dto.setHasReceipt(booking.getStatus() == com.example.aquaventure.entity.BookingStatus.ACCEPTED || booking.getStatus() == com.example.aquaventure.entity.BookingStatus.COMPLETED);
         return dto;
     }
 
