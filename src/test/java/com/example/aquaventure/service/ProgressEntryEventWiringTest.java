@@ -103,6 +103,10 @@ class ProgressEntryEventWiringTest {
         request.setParticipants(1);
         Long bookingId = bookingService.create(surfer.getId(), request).getId();
         bookingService.accept(owner.getId(), bookingId);
+        slot = lessonSlotRepository.findById(slot.getId()).orElseThrow();
+        slot.setStartTime(Instant.now().minus(2, ChronoUnit.HOURS));
+        slot.setEndTime(Instant.now().minus(1, ChronoUnit.HOURS));
+        lessonSlotRepository.save(slot);
         bookingService.complete(owner.getId(), bookingId);
 
         assertThat(progressEntryRepository.findByBookingId(bookingId)).isPresent();

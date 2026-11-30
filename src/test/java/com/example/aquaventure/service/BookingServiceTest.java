@@ -59,6 +59,12 @@ class BookingServiceTest {
     private final LessonSlotCapacityService lessonSlotCapacityService = mock(LessonSlotCapacityService.class);
     private final NotificationService notificationService = mock(NotificationService.class);
     private final ApplicationEventPublisher eventPublisher = mock(ApplicationEventPublisher.class);
+    private final com.example.aquaventure.repository.InstructorRepository instructorRepository =
+            mock(com.example.aquaventure.repository.InstructorRepository.class);
+    private final com.example.aquaventure.repository.ReviewRepository reviewRepository =
+            mock(com.example.aquaventure.repository.ReviewRepository.class);
+    private final ActivityLogService activityLogService = mock(ActivityLogService.class);
+    private final ProgressTrackerService progressTrackerService = mock(ProgressTrackerService.class);
 
     private BookingService bookingService;
 
@@ -73,7 +79,8 @@ class BookingServiceTest {
     void setUp() {
         bookingService = new BookingService(bookingRepository, bookingEquipmentItemRepository, lessonSlotRepository,
                 equipmentRepository, userRepository, surfSchoolService, lessonSlotCapacityService,
-                notificationService, eventPublisher);
+                notificationService, eventPublisher, instructorRepository, reviewRepository, activityLogService,
+                progressTrackerService, 24);
 
         owner = new User();
         owner.setId(1L);
@@ -339,12 +346,52 @@ class BookingServiceTest {
 
     @Test
     void complete_fromAccepted_succeedsAndPublishesEvent() {
-        bookingWithStatus(BookingStatus.ACCEPTED);
+        Booking booking = bookingWithStatus(BookingStatus.ACCEPTED);
+        booking.getLessonSlot().setStartTime(Instant.now().minus(3, ChronoUnit.HOURS));
 
         BookingDto dto = bookingService.complete(1L, 100L);
 
         assertThat(dto.getStatus()).isEqualTo(BookingStatus.COMPLETED);
         verify(eventPublisher).publishEvent(any(BookingCompletedEvent.class));
+        verify(progressTrackerService).onLessonCompleted(any(Booking.class));
+    }
+
+    @Test
+    void complete_beforeLessonStarts_throwsConflict() {
+        bookingWithStatus(BookingStatus.ACCEPTED);
+
+        assertThatThrownBy(() -> bookingService.complete(1L, 100L))
+                .isInstanceOf(ConflictException.class)
+                .hasMessageContaining("after its lesson has started");
+    }
+
+    @Test
+    void cancel_within24HoursOfStart_throwsConflict() {
+        Booking booking = bookingWithStatus(BookingStatus.ACCEPTED);
+        booking.getLessonSlot().setStartTime(Instant.now().plus(10, ChronoUnit.HOURS));
+
+        assertThatThrownBy(() -> bookingService.cancel(50L, 100L, "Change of plans"))
+                .isInstanceOf(ConflictException.class)
+                .hasMessageContaining("24 hours");
+        verify(lessonSlotCapacityService, never()).release(any(), any(Integer.class));
+    }
+
+    @Test
+    void cancel_withReason_storesReasonAndTimestamp() {
+        bookingWithStatus(BookingStatus.PENDING);
+
+        BookingDto dto = bookingService.cancel(50L, 100L, "Flight changed");
+
+        assertThat(dto.getStatus()).isEqualTo(BookingStatus.CANCELLED);
+        assertThat(dto.getCancellationReason()).isEqualTo("Flight changed");
+        assertThat(dto.getCancelledAt()).isNotNull();
+    }
+
+    @Test
+    void create_assignsHumanReadableBookingRef() {
+        BookingDto dto = bookingService.create(50L, request(1));
+
+        assertThat(dto.getBookingRef()).isEqualTo("BK-0100");
     }
 
     @Test

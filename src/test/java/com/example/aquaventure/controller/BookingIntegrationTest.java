@@ -130,6 +130,17 @@ class BookingIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.status", is("ACCEPTED")));
 
+        // A booking can't be completed before the lesson starts.
+        mockMvc.perform(patch("/api/school/me/bookings/" + bookingId + "/complete")
+                        .header(HttpHeaders.AUTHORIZATION, auth(testSlot.schoolOwner())))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error.code", is("LESSON_NOT_STARTED")));
+
+        var slot = lessonSlotRepository.findById(testSlot.slotId()).orElseThrow();
+        slot.setStartTime(Instant.now().minus(2, ChronoUnit.HOURS));
+        slot.setEndTime(Instant.now().minus(1, ChronoUnit.HOURS));
+        lessonSlotRepository.save(slot);
+
         mockMvc.perform(patch("/api/school/me/bookings/" + bookingId + "/complete")
                         .header(HttpHeaders.AUTHORIZATION, auth(testSlot.schoolOwner())))
                 .andExpect(status().isOk())
