@@ -1,5 +1,6 @@
 package com.example.aquaventure.entity;
 
+import java.time.Instant;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -62,6 +63,30 @@ public class User extends AuditableEntity {
 
     @Column(name = "is_local")
     private boolean local = true;
+
+    @lombok.Getter
+    @lombok.Setter
+    @Column(length = 100)
+    private String country;
+
+    @lombok.Getter
+    @lombok.Setter
+    @Column(name = "profile_picture_url", length = 500)
+    private String profilePictureUrl;
+
+    @lombok.Getter
+    @lombok.Setter
+    @Column(length = 1000)
+    private String statusReason;
+
+    @lombok.Getter
+    @lombok.Setter
+    private Instant lastLoginAt;
+
+    @lombok.Getter
+    @lombok.Setter
+    private Instant deletedAt;
+
 
     public Long getId() {
         return id;

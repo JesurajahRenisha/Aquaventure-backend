@@ -50,6 +50,27 @@ public class SurferProfile extends AuditableEntity {
     @Column(length = 2000)
     private String bio;
 
+    @lombok.Getter
+    @lombok.Setter
+    @Column(length = 50)
+    private String surfingExperience;
+
+    @lombok.Getter
+    @lombok.Setter
+    @Column(length = 150)
+    private String emergencyContactName;
+
+    @lombok.Getter
+    @lombok.Setter
+    @Column(length = 30)
+    private String emergencyContactNumber;
+
+    @lombok.Getter
+    @lombok.Setter
+    @Column(length = 50)
+    private String emergencyContactRelationship;
+
+
     public Long getId() {
         return id;
     }

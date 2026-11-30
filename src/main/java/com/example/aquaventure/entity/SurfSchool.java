@@ -92,6 +92,52 @@ public class SurfSchool extends AuditableEntity {
     )
     private Set<SurfLocation> locations = new HashSet<>();
 
+    @lombok.Getter
+    @lombok.Setter
+    @Column(length = 150)
+    private String contactPersonName;
+
+    @lombok.Getter
+    @lombok.Setter
+    private String instagramUrl;
+
+    @lombok.Getter
+    @lombok.Setter
+    private String facebookUrl;
+
+    @lombok.Getter
+    @lombok.Setter
+    private String websiteUrl;
+
+    @lombok.Getter
+    @lombok.Setter
+    private java.time.LocalTime openingTime;
+
+    @lombok.Getter
+    @lombok.Setter
+    private java.time.LocalTime closingTime;
+
+    @lombok.Getter
+    @lombok.Setter
+    @Enumerated(EnumType.STRING)
+    @Column(length = 30)
+    private SchoolCategory category = SchoolCategory.SURF_SCHOOL;
+
+    @lombok.Getter
+    @lombok.Setter
+    @Column(length = 100)
+    private String region;
+
+    @lombok.Getter
+    @lombok.Setter
+    @Column(length = 500)
+    private String coverImageUrl;
+
+    @lombok.Getter
+    @lombok.Setter
+    private Instant deletedAt;
+
+
     public Long getId() {
         return id;
     }

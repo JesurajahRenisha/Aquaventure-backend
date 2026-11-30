@@ -1,5 +1,6 @@
 package com.example.aquaventure.entity;
 
+import jakarta.persistence.*;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -36,6 +37,36 @@ public class SurfLocation extends AuditableEntity {
 
     @Column(nullable = false)
     private boolean active = true;
+
+    @lombok.Getter
+    @lombok.Setter
+    @Column(length = 100)
+    private String area;
+
+    @lombok.Getter
+    @lombok.Setter
+    @Column(length = 100)
+    private String bestSeason;
+
+    @lombok.Getter
+    @lombok.Setter
+    @Enumerated(EnumType.STRING)
+    @Column(length = 30)
+    private WaveType waveType;
+
+    @lombok.Getter
+    @lombok.Setter
+    @Column(length = 500)
+    private String imageUrl;
+
+    @lombok.Getter
+    @lombok.Setter
+    @ElementCollection(fetch = FetchType.EAGER)
+    @Enumerated(EnumType.STRING)
+    @CollectionTable(name = "surf_location_skill_levels", joinColumns = @JoinColumn(name = "surf_location_id"))
+    @Column(name = "skill_level")
+    private java.util.Set<SkillLevel> skillLevels = new java.util.HashSet<>();
+
 
     public Long getId() {
         return id;

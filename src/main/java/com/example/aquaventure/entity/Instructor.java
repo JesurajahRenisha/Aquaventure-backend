@@ -65,6 +65,28 @@ public class Instructor extends AuditableEntity {
     @Column(nullable = false)
     private boolean active = true;
 
+    @lombok.Getter
+    @lombok.Setter
+    @Column(length = 30)
+    private String phone;
+
+    @lombok.Getter
+    @lombok.Setter
+    @Column(length = 100)
+    private String email;
+
+    @lombok.Getter
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private InstructorStatus status = InstructorStatus.ACTIVE;
+
+    /** Keeps the legacy {@code active} flag in sync with the status. */
+    public void setStatus(InstructorStatus status) {
+        this.status = status;
+        this.active = status == InstructorStatus.ACTIVE;
+    }
+
+
     public Long getId() {
         return id;
     }
@@ -143,5 +165,10 @@ public class Instructor extends AuditableEntity {
 
     public void setActive(boolean active) {
         this.active = active;
+        if (active) {
+            this.status = InstructorStatus.ACTIVE;
+        } else if (this.status == InstructorStatus.ACTIVE) {
+            this.status = InstructorStatus.INACTIVE;
+        }
     }
 }

@@ -9,4 +9,6 @@ import com.example.aquaventure.entity.BookingEquipmentItem;
 public interface BookingEquipmentItemRepository extends JpaRepository<BookingEquipmentItem, Long> {
 
     List<BookingEquipmentItem> findByBookingId(Long bookingId);
+
+    boolean existsByEquipmentId(Long equipmentId);
 }

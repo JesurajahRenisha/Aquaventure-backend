@@ -74,6 +74,12 @@ public class Lesson extends AuditableEntity {
     @Column(nullable = false)
     private boolean active = true;
 
+    @lombok.Getter
+    @lombok.Setter
+    @Column(length = 500)
+    private String imageUrl;
+
+
     public Long getId() {
         return id;
     }
