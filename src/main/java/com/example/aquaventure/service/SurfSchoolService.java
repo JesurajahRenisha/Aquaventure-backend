@@ -1,5 +1,10 @@
 package com.example.aquaventure.service;
 
+import com.example.aquaventure.entity.SchoolAction;
+import com.example.aquaventure.entity.SchoolActivityLog;
+import com.example.aquaventure.repository.BookingRepository;
+import com.example.aquaventure.repository.SchoolActivityLogRepository;
+
 import java.time.Instant;
 import java.util.List;
 import java.util.Set;
@@ -28,6 +33,17 @@ public class SurfSchoolService {
     private final SurfSchoolRepository surfSchoolRepository;
     private final NotificationService notificationService;
 
+    private SchoolActivityLogRepository schoolActivityLogRepository;
+    private BookingRepository bookingRepository;
+
+    /** Optional collaborators, injected by Spring (kept out of the constructor so existing unit tests stay valid). */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setActivityCollaborators(SchoolActivityLogRepository schoolActivityLogRepository,
+                                         BookingRepository bookingRepository) {
+        this.schoolActivityLogRepository = schoolActivityLogRepository;
+        this.bookingRepository = bookingRepository;
+    }
+
     public SurfSchoolService(SurfSchoolRepository surfSchoolRepository, NotificationService notificationService) {
         this.surfSchoolRepository = surfSchoolRepository;
         this.notificationService = notificationService;
@@ -52,7 +68,12 @@ public class SurfSchoolService {
         if (documentUrls != null) {
             school.setVerificationDocumentUrls(documentUrls);
         }
-        return surfSchoolRepository.save(school);
+        if (locations != null && !locations.isEmpty()) {
+            school.setRegion(locations.get(0).getRegion());
+        }
+        school = surfSchoolRepository.save(school);
+        logAction(school, SchoolAction.CREATED, owner, "School registered");
+        return school;
     }
 
     public SurfSchool getByIdOrThrow(Long id) {
@@ -67,6 +88,7 @@ public class SurfSchoolService {
     /** Resolves the caller's own school, regardless of status. Never trust a client-supplied school id. */
     public SurfSchool getOwnedSchoolOrThrow(Long ownerId) {
         return surfSchoolRepository.findByOwnerId(ownerId)
+                .filter(school -> school.getDeletedAt() == null)
                 .orElseThrow(() -> new ResourceNotFoundException("No surf school found for this account"));
     }
 
@@ -105,6 +127,7 @@ public class SurfSchoolService {
         school.setApprovedBy(admin);
         school.setRejectionReason(null);
         surfSchoolRepository.save(school);
+        logAction(school, SchoolAction.APPROVED, admin, null);
         notificationService.notify(school.getOwner(), NotificationType.SCHOOL_APPROVED,
                 "Congratulations! Your surf school \"" + school.getName() + "\" has been approved.");
         return school;
@@ -112,6 +135,11 @@ public class SurfSchoolService {
 
     @Transactional
     public SurfSchool reject(Long id, String reason) {
+        return reject(id, reason, null);
+    }
+
+    @Transactional
+    public SurfSchool reject(Long id, String reason, User admin) {
         SurfSchool school = getByIdOrThrow(id);
         if (school.getStatus() != SchoolStatus.PENDING) {
             throw new InvalidStateTransitionException(
@@ -120,6 +148,7 @@ public class SurfSchoolService {
         school.setStatus(SchoolStatus.REJECTED);
         school.setRejectionReason(reason);
         surfSchoolRepository.save(school);
+        logAction(school, SchoolAction.REJECTED, admin, reason);
         notificationService.notify(school.getOwner(), NotificationType.SCHOOL_REJECTED,
                 "Your surf school application for \"" + school.getName() + "\" was rejected: " + reason);
         return school;
@@ -127,29 +156,91 @@ public class SurfSchoolService {
 
     @Transactional
     public SurfSchool suspend(Long id) {
+        return suspend(id, null, null);
+    }
+
+    @Transactional
+    public SurfSchool suspend(Long id, String reason, User admin) {
         SurfSchool school = getByIdOrThrow(id);
         if (school.getStatus() != SchoolStatus.APPROVED) {
             throw new InvalidStateTransitionException(
                     "Cannot suspend a school in status " + school.getStatus());
         }
         school.setStatus(SchoolStatus.SUSPENDED);
+        school.setRejectionReason(reason);
         surfSchoolRepository.save(school);
+        logAction(school, SchoolAction.SUSPENDED, admin, reason);
         notificationService.notify(school.getOwner(), NotificationType.SCHOOL_SUSPENDED,
-                "Your surf school \"" + school.getName() + "\" has been suspended by the platform admin.");
+                "Your surf school \"" + school.getName() + "\" has been suspended by the platform admin"
+                        + (reason != null && !reason.isBlank() ? ": " + reason : "."));
         return school;
     }
 
     @Transactional
     public SurfSchool reactivate(Long id) {
+        return reactivate(id, null);
+    }
+
+    /** Allowed from SUSPENDED, and from REJECTED (a rejected school that fixed its details can be approved). */
+    @Transactional
+    public SurfSchool reactivate(Long id, User admin) {
         SurfSchool school = getByIdOrThrow(id);
-        if (school.getStatus() != SchoolStatus.SUSPENDED) {
+        if (school.getStatus() != SchoolStatus.SUSPENDED && school.getStatus() != SchoolStatus.REJECTED) {
             throw new InvalidStateTransitionException(
                     "Cannot reactivate a school in status " + school.getStatus());
         }
         school.setStatus(SchoolStatus.APPROVED);
+        school.setRejectionReason(null);
+        if (school.getApprovedAt() == null) {
+            school.setApprovedAt(Instant.now());
+            school.setApprovedBy(admin);
+        }
         surfSchoolRepository.save(school);
+        logAction(school, SchoolAction.REACTIVATED, admin, null);
         notificationService.notify(school.getOwner(), NotificationType.SCHOOL_REACTIVATED,
                 "Your surf school \"" + school.getName() + "\" has been reactivated.");
         return school;
+    }
+
+    /**
+     * Soft-deletes a school (APPROVED or SUSPENDED only). The record and its booking history are kept,
+     * but the school disappears from every listing and its owner can no longer manage it.
+     */
+    @Transactional
+    public void delete(Long id, User admin) {
+        SurfSchool school = getByIdOrThrow(id);
+        if (school.getStatus() != SchoolStatus.APPROVED && school.getStatus() != SchoolStatus.SUSPENDED) {
+            throw new InvalidStateTransitionException("Only approved or suspended schools can be deleted");
+        }
+        if (bookingRepository != null && bookingRepository.existsFutureAcceptedForSchool(school.getId(), Instant.now())) {
+            throw new com.example.aquaventure.exception.ConflictException("SCHOOL_HAS_BOOKINGS",
+                    "This school has upcoming accepted bookings. Suspend it instead, or wait until they are finished.");
+        }
+        school.setStatus(SchoolStatus.SUSPENDED);
+        school.setDeletedAt(Instant.now());
+        surfSchoolRepository.save(school);
+        logAction(school, SchoolAction.DELETED, admin, null);
+    }
+
+    public void logAction(SurfSchool school, SchoolAction action, User by, String note) {
+        if (schoolActivityLogRepository == null) {
+            return;
+        }
+        SchoolActivityLog entry = new SchoolActivityLog();
+        entry.setSchool(school);
+        entry.setAction(action);
+        entry.setPerformedBy(by);
+        entry.setNote(note);
+        schoolActivityLogRepository.save(entry);
+    }
+
+    /** The actions the admin "..." menu offers for a school in the given status. */
+    public static List<String> allowedActions(SchoolStatus status) {
+        return switch (status) {
+            case PENDING -> List.of("approve", "reject", "view", "activity");
+            case APPROVED -> List.of("suspend", "view", "activity", "delete");
+            case SUSPENDED -> List.of("reactivate", "view", "activity", "delete");
+            case REJECTED -> List.of("reactivate", "view", "activity");
+        };
     }
 }
