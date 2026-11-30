@@ -15,4 +15,12 @@ public interface UserRepository extends JpaRepository<User, Long>, JpaSpecificat
     boolean existsByEmail(String email);
 
     long countByRole(Role role);
+
+    long countByRoleAndDeletedAtIsNull(Role role);
+
+    long countByRoleAndCreatedAtAfterAndDeletedAtIsNull(Role role, java.time.Instant after);
+
+    long countByDeletedAtIsNull();
+
+    long countByCreatedAtBeforeAndDeletedAtIsNull(java.time.Instant before);
 }

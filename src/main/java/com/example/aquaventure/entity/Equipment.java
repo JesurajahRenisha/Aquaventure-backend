@@ -47,16 +47,46 @@ public class Equipment extends AuditableEntity {
     @PositiveOrZero
     private Integer totalQuantity;
 
-    @NotNull
-    @Positive
+    @PositiveOrZero
     private BigDecimal rentalPricePerHour;
 
-    @NotNull
-    @Positive
+    @PositiveOrZero
     private BigDecimal rentalPricePerDay;
 
     @Column(nullable = false)
     private boolean available = true;
+
+    @lombok.Getter
+    @lombok.Setter
+    @Column(nullable = false)
+    private Integer availableQuantity = 0;
+
+    @lombok.Getter
+    @lombok.Setter
+    @Column(name = "condition", length = 50)
+    private String condition;
+
+    @lombok.Getter
+    @lombok.Setter
+    @Column(length = 2000)
+    private String description;
+
+    @lombok.Getter
+    @lombok.Setter
+    @Column(length = 500)
+    private String imageUrl;
+
+    @lombok.Getter
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private EquipmentStatus status = EquipmentStatus.AVAILABLE;
+
+    /** Keeps the legacy {@code available} flag in sync with the status. */
+    public void setStatus(EquipmentStatus status) {
+        this.status = status;
+        this.available = status != EquipmentStatus.MAINTENANCE;
+    }
+
 
     public Long getId() {
         return id;
@@ -128,5 +158,10 @@ public class Equipment extends AuditableEntity {
 
     public void setAvailable(boolean available) {
         this.available = available;
+        if (!available) {
+            this.status = EquipmentStatus.MAINTENANCE;
+        } else if (this.status == EquipmentStatus.MAINTENANCE) {
+            this.status = EquipmentStatus.AVAILABLE;
+        }
     }
 }

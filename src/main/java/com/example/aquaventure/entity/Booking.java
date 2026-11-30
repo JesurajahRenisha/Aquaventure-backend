@@ -67,6 +67,21 @@ public class Booking extends AuditableEntity {
 
     private Instant completedAt;
 
+    @lombok.Getter
+    @lombok.Setter
+    @Column(length = 20, unique = true)
+    private String bookingRef;
+
+    @lombok.Getter
+    @lombok.Setter
+    @Column(length = 1000)
+    private String cancellationReason;
+
+    @lombok.Getter
+    @lombok.Setter
+    private Instant cancelledAt;
+
+
     public Long getId() {
         return id;
     }

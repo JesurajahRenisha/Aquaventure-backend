@@ -17,4 +17,16 @@ public interface SurfSchoolRepository extends JpaRepository<SurfSchool, Long>, J
     Page<SurfSchool> findByStatus(SchoolStatus status, Pageable pageable);
 
     long countByStatus(SchoolStatus status);
+
+    long countByStatusAndDeletedAtIsNull(SchoolStatus status);
+
+    long countByDeletedAtIsNull();
+
+    long countByCreatedAtBeforeAndDeletedAtIsNull(java.time.Instant before);
+
+    long countByStatusAndCreatedAtBeforeAndDeletedAtIsNull(SchoolStatus status, java.time.Instant before);
+
+    java.util.List<SurfSchool> findTop5ByStatusAndDeletedAtIsNullOrderByCreatedAtDesc(SchoolStatus status);
+
+    java.util.Optional<SurfSchool> findByNameIgnoreCase(String name);
 }

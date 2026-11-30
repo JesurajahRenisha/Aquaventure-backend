@@ -13,7 +13,8 @@ import org.springframework.data.repository.query.Param;
 import com.example.aquaventure.entity.LessonSlot;
 import com.example.aquaventure.entity.LessonSlotStatus;
 
-public interface LessonSlotRepository extends JpaRepository<LessonSlot, Long> {
+public interface LessonSlotRepository extends JpaRepository<LessonSlot, Long>,
+        org.springframework.data.jpa.repository.JpaSpecificationExecutor<LessonSlot> {
 
     Page<LessonSlot> findByLessonSchoolId(Long schoolId, Pageable pageable);
 
@@ -37,4 +38,13 @@ public interface LessonSlotRepository extends JpaRepository<LessonSlot, Long> {
                            @Param("startTime") Instant startTime,
                            @Param("endTime") Instant endTime,
                            @Param("excludeId") Long excludeId);
+
+    @Query("""
+            select s from LessonSlot s
+            where s.lesson.id = :lessonId and s.status = 'OPEN' and s.startTime > :now
+            order by s.startTime asc
+            """)
+    List<LessonSlot> findFutureOpenForLesson(@Param("lessonId") Long lessonId, @Param("now") Instant now);
+
+    List<LessonSlot> findByLessonSchoolId(Long schoolId);
 }

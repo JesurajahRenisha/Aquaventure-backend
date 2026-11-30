@@ -14,7 +14,8 @@ import org.springframework.data.repository.query.Param;
 import com.example.aquaventure.entity.Booking;
 import com.example.aquaventure.entity.BookingStatus;
 
-public interface BookingRepository extends JpaRepository<Booking, Long> {
+public interface BookingRepository extends JpaRepository<Booking, Long>,
+        org.springframework.data.jpa.repository.JpaSpecificationExecutor<Booking> {
 
     Page<Booking> findBySurferId(Long surferId, Pageable pageable);
 
@@ -49,4 +50,38 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
             where b.school.id = :schoolId and b.status = 'COMPLETED' and b.completedAt >= :from
             """)
     BigDecimal sumRevenueForSchoolSince(@Param("schoolId") Long schoolId, @Param("from") Instant from);
+
+    long countBySchoolId(Long schoolId);
+
+    long countBySurferId(Long surferId);
+
+    List<Booking> findBySurferIdAndStatus(Long surferId, BookingStatus status);
+
+    List<Booking> findBySurferId(Long surferId);
+
+    @Query("""
+            select (count(b) > 0) from Booking b
+            where b.lessonSlot.lesson.id = :lessonId and b.status in ('ACCEPTED', 'PENDING') and b.lessonSlot.startTime > :now
+            """)
+    boolean existsFutureActiveForLesson(@Param("lessonId") Long lessonId, @Param("now") Instant now);
+
+    @Query("""
+            select (count(b) > 0) from Booking b
+            where b.school.id = :schoolId and b.status = 'ACCEPTED' and b.lessonSlot.startTime > :now
+            """)
+    boolean existsFutureAcceptedForSchool(@Param("schoolId") Long schoolId, @Param("now") Instant now);
+
+    @Query("""
+            select (count(b) > 0) from Booking b
+            where b.instructor.id = :instructorId and b.status in ('ACCEPTED', 'PENDING') and b.lessonSlot.startTime > :now
+            """)
+    boolean existsFutureActiveForInstructor(@Param("instructorId") Long instructorId, @Param("now") Instant now);
+
+    List<Booking> findTop5ByOrderByCreatedAtDesc();
+
+    List<Booking> findByCreatedAtAfter(Instant after);
+
+    List<Booking> findBySchoolIdAndCreatedAtAfter(Long schoolId, Instant after);
+
+    long countByCreatedAtBefore(Instant before);
 }

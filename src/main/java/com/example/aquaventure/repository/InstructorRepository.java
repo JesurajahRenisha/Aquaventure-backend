@@ -9,7 +9,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.example.aquaventure.entity.Instructor;
 
-public interface InstructorRepository extends JpaRepository<Instructor, Long> {
+public interface InstructorRepository extends JpaRepository<Instructor, Long>,
+        org.springframework.data.jpa.repository.JpaSpecificationExecutor<Instructor> {
 
     Page<Instructor> findBySchoolId(Long schoolId, Pageable pageable);
 

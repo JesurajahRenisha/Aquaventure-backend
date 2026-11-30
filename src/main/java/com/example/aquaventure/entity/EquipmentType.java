@@ -5,5 +5,9 @@ public enum EquipmentType {
     SOFTBOARD,
     WETSUIT,
     LEASH,
-    RASH_GUARD
+    RASH_GUARD,
+    PADDLE,
+    APPAREL,
+    SAFETY,
+    OTHER
 }
