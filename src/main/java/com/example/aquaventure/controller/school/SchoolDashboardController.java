@@ -23,7 +23,8 @@ public class SchoolDashboardController {
     }
 
     @GetMapping
-    public ApiResponse<SchoolDashboardDto> getDashboard(@AuthenticationPrincipal UserPrincipal principal) {
-        return ApiResponse.ok(schoolDashboardService.getDashboard(principal.getId()));
+    public ApiResponse<SchoolDashboardDto> getDashboard(@AuthenticationPrincipal UserPrincipal principal,
+                                                         @org.springframework.web.bind.annotation.RequestParam(defaultValue = "weekly") String range) {
+        return ApiResponse.ok(schoolDashboardService.getDashboard(principal.getId(), range));
     }
 }
