@@ -14,7 +14,16 @@ public final class LessonSpecifications {
     public static Specification<Lesson> isActiveAtApprovedSchool() {
         return (root, query, cb) -> cb.and(
                 cb.isTrue(root.get("active")),
-                cb.equal(root.get("school").get("status"), SchoolStatus.APPROVED));
+                cb.equal(root.get("school").get("status"), SchoolStatus.APPROVED),
+                cb.isNull(root.get("school").get("deletedAt")));
+    }
+
+    /** Lessons without a location, or at an ACTIVE location (deactivated spots are hidden from surfers). */
+    public static Specification<Lesson> atActiveLocation() {
+        return (root, query, cb) -> {
+            var location = root.join("location", jakarta.persistence.criteria.JoinType.LEFT);
+            return cb.or(cb.isNull(location.get("id")), cb.isTrue(location.get("active")));
+        };
     }
 
     public static Specification<Lesson> hasSkillLevel(SkillLevel skillLevel) {

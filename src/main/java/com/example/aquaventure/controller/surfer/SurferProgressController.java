@@ -32,6 +32,13 @@ public class SurferProgressController {
 
     private final ProgressService progressService;
 
+    private com.example.aquaventure.service.ProgressTrackerService progressTrackerService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setProgressTrackerService(com.example.aquaventure.service.ProgressTrackerService progressTrackerService) {
+        this.progressTrackerService = progressTrackerService;
+    }
+
     public SurferProgressController(ProgressService progressService) {
         this.progressService = progressService;
     }
@@ -64,5 +71,12 @@ public class SurferProgressController {
     public ApiResponse<Void> delete(@AuthenticationPrincipal UserPrincipal principal, @PathVariable Long id) {
         progressService.delete(principal.getId(), id);
         return ApiResponse.ok(null);
+    }
+
+    /** Surf Progress Tracker: stats, progress chart series, level progress, achievements, recent activity. */
+    @GetMapping("/tracker")
+    public ApiResponse<java.util.Map<String, Object>> tracker(@AuthenticationPrincipal UserPrincipal principal,
+                                                              @org.springframework.web.bind.annotation.RequestParam(defaultValue = "6m") String range) {
+        return ApiResponse.ok(progressTrackerService.tracker(principal.getId(), range));
     }
 }
