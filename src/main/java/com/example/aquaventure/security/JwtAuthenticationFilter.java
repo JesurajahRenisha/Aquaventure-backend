@@ -37,6 +37,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 String email = jwtUtil.extractEmail(token);
                 try {
                     UserDetails userDetails = userDetailsService.loadUserByUsername(email);
+                    if (!userDetails.isEnabled()) {
+                        // Blocked, suspended or deleted accounts lose access immediately, even with a valid token.
+                        filterChain.doFilter(request, response);
+                        return;
+                    }
                     UsernamePasswordAuthenticationToken authentication =
                             new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
                     authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));

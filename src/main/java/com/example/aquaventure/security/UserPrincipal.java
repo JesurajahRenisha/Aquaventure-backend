@@ -24,7 +24,7 @@ public class UserPrincipal implements UserDetails {
         this.email = user.getEmail();
         this.password = user.getPassword();
         this.role = user.getRole();
-        this.enabled = user.getStatus() == UserStatus.ACTIVE;
+        this.enabled = user.getStatus() == UserStatus.ACTIVE && user.getDeletedAt() == null;
     }
 
     public Long getId() {
