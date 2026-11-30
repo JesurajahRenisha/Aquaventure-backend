@@ -646,7 +646,9 @@ public class DemoDataSeeder implements ApplicationRunner {
                         boolean scheduled = camp ? (w == 0 && date.getDayOfWeek() == DayOfWeek.MONDAY)
                                 : Math.floorMod(li + d, 4) == 0 && Math.floorMod((li + d) / 4, 2) == w;
                         if (scheduled) {
-                            createSlot(lesson, date, w, null);
+                            // Rotate instructors across days so each lesson is taught by several coaches.
+                            List<Instructor> staff = activeInstructors(school);
+                            createSlot(lesson, date, w, staff.isEmpty() ? null : staff.get(Math.floorMod(d + li, staff.size())));
                         }
                     }
                 }

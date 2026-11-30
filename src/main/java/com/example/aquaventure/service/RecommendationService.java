@@ -114,14 +114,18 @@ public class RecommendationService {
             if (result.excluded()) {
                 continue;
             }
-            scored.add(toDto(lesson, slots, rating, result.score(), result.reasons()));
+            List<InstructorMatcher.Match> instructors = InstructorMatcher.suitable(skill, lesson, slots);
+            if (lessonSlotRepository != null && instructors.isEmpty()) {
+                continue; // nobody available who teaches this surfer's level
+            }
+            scored.add(toDto(lesson, instructors, rating, result.score(), result.reasons()));
         }
         scored.sort(Comparator.comparingInt(RecommendationDto::getMatchScore).reversed()
                 .thenComparing(RecommendationDto::getPrice));
 
         List<RecommendationDto> items = scored.stream().limit(limit).toList();
         if (incomplete) {
-            items = popular(limit, ratings);
+            items = popular(limit, ratings, skill);
         }
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("profileIncomplete", incomplete);
@@ -133,16 +137,20 @@ public class RecommendationService {
     }
 
     /** Most-booked bookable lessons, used when the surfer hasn't filled in their preferences yet. */
-    private List<RecommendationDto> popular(int limit, Map<Long, Double> ratings) {
+    private List<RecommendationDto> popular(int limit, Map<Long, Double> ratings, SkillLevel skill) {
         List<RecommendationDto> result = new ArrayList<>();
         for (Lesson lesson : bookableLessons()) {
             List<LessonSlot> slots = futureOpenSlots(lesson.getId());
             if (lessonSlotRepository != null && slots.isEmpty()) {
                 continue;
             }
+            List<InstructorMatcher.Match> instructors = InstructorMatcher.suitable(skill, lesson, slots);
+            if (lessonSlotRepository != null && instructors.isEmpty()) {
+                continue;
+            }
             long bookings = bookingRepository == null ? 0
                     : bookingRepository.count(Specs.eq("lessonSlot.lesson.id", lesson.getId()));
-            RecommendationDto dto = toDto(lesson, slots, ratings.get(lesson.getSchool().getId()),
+            RecommendationDto dto = toDto(lesson, instructors, ratings.get(lesson.getSchool().getId()),
                     (int) Math.min(100, 50 + bookings), List.of("Popular with other surfers (" + bookings + " bookings)"));
             dto.setMatchReason("Popular lesson");
             result.add(dto);
@@ -175,7 +183,10 @@ public class RecommendationService {
         return ratings;
     }
 
-    private RecommendationDto toDto(Lesson lesson, List<LessonSlot> slots, Double rating, int score, List<String> reasons) {
+    private RecommendationDto toDto(Lesson lesson, List<InstructorMatcher.Match> instructors, Double rating, int score,
+                                    List<String> reasons) {
+        List<LessonSlot> slots = instructors.stream().flatMap(m -> m.slots().stream())
+                .sorted(Comparator.comparing(LessonSlot::getStartTime)).toList();
         RecommendationDto dto = new RecommendationDto();
         dto.setLessonId(lesson.getId());
         dto.setTitle(lesson.getTitle());
@@ -199,6 +210,16 @@ public class RecommendationService {
         dto.setMatchReason(reasons.isEmpty() ? "A good fit for you" : reasons.get(0));
         dto.setAvailableSlots(slots.size());
         dto.setNextSlotStart(slots.isEmpty() ? null : slots.get(0).getStartTime());
+        dto.setSuitableInstructors(instructors.stream().map(m -> {
+            var ins = m.instructor();
+            return Summary.of("id", ins.getId(), "name", ins.getName(), "photoUrl", ins.getPhotoUrl(),
+                    "experienceYears", ins.getExperienceYears(),
+                    "skillLevels", ins.getSkillLevelsTaught().stream().sorted().toList(),
+                    "languages", new ArrayList<>(ins.getLanguages()), "reasons", m.reasons(), "openSlots", m.slots().size());
+        }).toList());
+        dto.setSlots(slots.stream().map(sl -> Summary.of("id", sl.getId(), "startTime", sl.getStartTime(), "endTime", sl.getEndTime(),
+                "instructorId", sl.getInstructor().getId(), "instructorName", sl.getInstructor().getName(),
+                "spotsLeft", sl.getCapacity() - sl.getBookedCount())).toList());
         return dto;
     }
 }
