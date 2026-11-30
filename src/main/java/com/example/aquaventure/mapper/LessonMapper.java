@@ -27,6 +27,10 @@ public final class LessonMapper {
             dto.setLocationName(lesson.getLocation().getName());
         }
         dto.setActive(lesson.isActive());
+        dto.setImageUrl(lesson.getImageUrl());
+        dto.setStatus(lesson.isActive() ? "ACTIVE" : "INACTIVE");
+        dto.setSchoolId(lesson.getSchool().getId());
+        dto.setSchoolName(lesson.getSchool().getName());
         return dto;
     }
 

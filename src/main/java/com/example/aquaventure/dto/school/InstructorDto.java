@@ -88,4 +88,17 @@ public class InstructorDto {
     public void setActive(boolean active) {
         this.active = active;
     }
+
+    @lombok.Getter
+    @lombok.Setter
+    private String phone;
+
+    @lombok.Getter
+    @lombok.Setter
+    private String email;
+
+    @lombok.Getter
+    @lombok.Setter
+    private com.example.aquaventure.entity.InstructorStatus status;
+
 }

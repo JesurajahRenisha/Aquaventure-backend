@@ -78,4 +78,25 @@ public class EquipmentDto {
     public void setAvailable(boolean available) {
         this.available = available;
     }
+
+    @lombok.Getter
+    @lombok.Setter
+    private Integer availableQuantity;
+
+    @lombok.Getter
+    @lombok.Setter
+    private String condition;
+
+    @lombok.Getter
+    @lombok.Setter
+    private String description;
+
+    @lombok.Getter
+    @lombok.Setter
+    private String imageUrl;
+
+    @lombok.Getter
+    @lombok.Setter
+    private com.example.aquaventure.entity.EquipmentStatus status;
+
 }

@@ -31,4 +31,56 @@ public class SchoolDashboardDto {
     public void setRevenue(RevenueSummaryDto revenue) {
         this.revenue = revenue;
     }
+
+    @lombok.Getter
+    @lombok.Setter
+    private String schoolName;
+
+    @lombok.Getter
+    @lombok.Setter
+    private com.example.aquaventure.entity.SchoolStatus schoolStatus;
+
+    @lombok.Getter
+    @lombok.Setter
+    private long totalLessons;
+
+    @lombok.Getter
+    @lombok.Setter
+    private long totalBookings;
+
+    @lombok.Getter
+    @lombok.Setter
+    private long pendingRequests;
+
+    @lombok.Getter
+    @lombok.Setter
+    private long completedLessons;
+
+    @lombok.Getter
+    @lombok.Setter
+    private long upcomingLessonsCount;
+
+    @lombok.Getter
+    @lombok.Setter
+    private Double averageRating;
+
+    @lombok.Getter
+    @lombok.Setter
+    private long reviewCount;
+
+    @lombok.Getter
+    @lombok.Setter
+    private Double occupancyRate;
+
+    @lombok.Getter
+    @lombok.Setter
+    private java.util.List<LessonSlotDto> upcomingLessonsList;
+
+    @lombok.Getter
+    @lombok.Setter
+    private java.util.List<java.util.Map<String, Object>> bookingOverview;
+
+    @lombok.Getter
+    @lombok.Setter
+    private java.util.List<com.example.aquaventure.dto.portal.ActivityDto> recentActivity;
 }

@@ -26,6 +26,12 @@ public final class LessonSlotMapper {
         dto.setCapacity(slot.getCapacity());
         dto.setBookedCount(slot.getBookedCount());
         dto.setStatus(slot.getStatus());
+        dto.setAvailability(slot.getBookedCount() >= slot.getCapacity() || slot.getStatus() == com.example.aquaventure.entity.LessonSlotStatus.FULL ? "FULL" : "AVAILABLE");
+        dto.setMaxCapacity(slot.getCapacity());
+        dto.setBookedParticipants(slot.getBookedCount());
+        dto.setLessonImageUrl(slot.getLesson().getImageUrl());
+        dto.setDurationMinutes(slot.getLesson().getDurationMinutes());
+        dto.setPrice(slot.getLesson().getPrice());
         return dto;
     }
 

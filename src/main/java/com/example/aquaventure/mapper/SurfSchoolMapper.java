@@ -63,6 +63,17 @@ public final class SurfSchoolMapper {
         dto.setRejectionReason(school.getRejectionReason());
         dto.setLocationIds(school.getLocations().stream().map(SurfLocation::getId).toList());
         dto.setLocationNames(school.getLocations().stream().map(SurfLocation::getName).toList());
+        dto.setContactPersonName(school.getContactPersonName());
+        dto.setInstagramUrl(school.getInstagramUrl());
+        dto.setFacebookUrl(school.getFacebookUrl());
+        dto.setWebsiteUrl(school.getWebsiteUrl());
+        dto.setOpeningTime(school.getOpeningTime());
+        dto.setClosingTime(school.getClosingTime());
+        dto.setCategory(school.getCategory());
+        dto.setRegion(school.getRegion());
+        dto.setCoverImageUrl(school.getCoverImageUrl());
+        dto.setBusinessRegistrationNumber(school.getBusinessRegistrationNumber());
+        dto.setCreatedAt(school.getCreatedAt());
         return dto;
     }
 }

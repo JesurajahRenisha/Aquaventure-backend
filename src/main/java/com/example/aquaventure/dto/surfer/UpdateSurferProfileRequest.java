@@ -82,4 +82,45 @@ public class UpdateSurferProfileRequest {
     public void setBio(String bio) {
         this.bio = bio;
     }
+
+    @lombok.Getter
+    @lombok.Setter
+    @Size(max = 50)
+    private String surfingExperience;
+
+    @lombok.Getter
+    @lombok.Setter
+    @Size(max = 150)
+    private String emergencyContactName;
+
+    @lombok.Getter
+    @lombok.Setter
+    @Size(max = 30)
+    private String emergencyContactNumber;
+
+    @lombok.Getter
+    @lombok.Setter
+    @Size(max = 50)
+    private String emergencyContactRelationship;
+
+    @lombok.Getter
+    @lombok.Setter
+    @Size(max = 100)
+    private String fullName;
+
+    @lombok.Getter
+    @lombok.Setter
+    @Size(max = 30)
+    private String phone;
+
+    @lombok.Getter
+    @lombok.Setter
+    @Size(max = 100)
+    private String country;
+
+    @lombok.Getter
+    @lombok.Setter
+    @Size(max = 500)
+    private String profilePictureUrl;
+
 }

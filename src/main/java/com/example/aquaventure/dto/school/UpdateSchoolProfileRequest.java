@@ -93,4 +93,50 @@ public class UpdateSchoolProfileRequest {
     public void setLocationIds(List<Long> locationIds) {
         this.locationIds = locationIds;
     }
+
+    @lombok.Getter
+    @lombok.Setter
+    @jakarta.validation.constraints.Size(max = 150)
+    private String contactPersonName;
+
+    @lombok.Getter
+    @lombok.Setter
+    @jakarta.validation.constraints.Size(max = 255)
+    @jakarta.validation.constraints.Pattern(regexp = "^$|^https?://.+", message = "Must be a valid http(s) URL")
+    private String instagramUrl;
+
+    @lombok.Getter
+    @lombok.Setter
+    @jakarta.validation.constraints.Size(max = 255)
+    @jakarta.validation.constraints.Pattern(regexp = "^$|^https?://.+", message = "Must be a valid http(s) URL")
+    private String facebookUrl;
+
+    @lombok.Getter
+    @lombok.Setter
+    @jakarta.validation.constraints.Size(max = 255)
+    @jakarta.validation.constraints.Pattern(regexp = "^$|^https?://.+", message = "Must be a valid http(s) URL")
+    private String websiteUrl;
+
+    @lombok.Getter
+    @lombok.Setter
+    private java.time.LocalTime openingTime;
+
+    @lombok.Getter
+    @lombok.Setter
+    private java.time.LocalTime closingTime;
+
+    @lombok.Getter
+    @lombok.Setter
+    private com.example.aquaventure.entity.SchoolCategory category;
+
+    @lombok.Getter
+    @lombok.Setter
+    @jakarta.validation.constraints.Size(max = 100)
+    private String region;
+
+    @lombok.Getter
+    @lombok.Setter
+    @jakarta.validation.constraints.Size(max = 500)
+    private String coverImageUrl;
+
 }

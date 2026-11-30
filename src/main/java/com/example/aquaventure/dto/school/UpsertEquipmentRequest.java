@@ -26,12 +26,10 @@ public class UpsertEquipmentRequest {
     @PositiveOrZero
     private Integer totalQuantity;
 
-    @NotNull
-    @Positive
+    @PositiveOrZero
     private BigDecimal rentalPricePerHour;
 
-    @NotNull
-    @Positive
+    @PositiveOrZero
     private BigDecimal rentalPricePerDay;
 
     private boolean available = true;
@@ -91,4 +89,29 @@ public class UpsertEquipmentRequest {
     public void setAvailable(boolean available) {
         this.available = available;
     }
+
+    @lombok.Getter
+    @lombok.Setter
+    @jakarta.validation.constraints.PositiveOrZero
+    private Integer availableQuantity;
+
+    @lombok.Getter
+    @lombok.Setter
+    @jakarta.validation.constraints.Size(max = 50)
+    private String condition;
+
+    @lombok.Getter
+    @lombok.Setter
+    @jakarta.validation.constraints.Size(max = 2000)
+    private String description;
+
+    @lombok.Getter
+    @lombok.Setter
+    @jakarta.validation.constraints.Size(max = 500)
+    private String imageUrl;
+
+    @lombok.Getter
+    @lombok.Setter
+    private com.example.aquaventure.entity.EquipmentStatus status;
+
 }

@@ -125,4 +125,33 @@ public class LessonDto {
     public void setActive(boolean active) {
         this.active = active;
     }
+
+    @lombok.Getter
+    @lombok.Setter
+    private String imageUrl;
+
+    @lombok.Getter
+    @lombok.Setter
+    private String status;
+
+    @lombok.Getter
+    @lombok.Setter
+    private Long schoolId;
+
+    @lombok.Getter
+    @lombok.Setter
+    private String schoolName;
+
+    @lombok.Getter
+    @lombok.Setter
+    private long totalBookings;
+
+    @lombok.Getter
+    @lombok.Setter
+    private Double averageRating;
+
+    @lombok.Getter
+    @lombok.Setter
+    private Long reviewCount;
+
 }

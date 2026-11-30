@@ -9,6 +9,7 @@ import jakarta.validation.constraints.Size;
 public class CreateBookingRequest {
 
     @NotNull
+    @com.fasterxml.jackson.annotation.JsonAlias("slotId")
     private Long lessonSlotId;
 
     @NotNull
@@ -18,6 +19,7 @@ public class CreateBookingRequest {
     private List<EquipmentLineItemRequest> equipmentItems;
 
     @Size(max = 1000)
+    @com.fasterxml.jackson.annotation.JsonAlias("notes")
     private String note;
 
     public Long getLessonSlotId() {

@@ -71,4 +71,28 @@ public class UpsertLocationRequest {
     public void setActive(boolean active) {
         this.active = active;
     }
+
+    @lombok.Getter
+    @lombok.Setter
+    @Size(max = 100)
+    private String area;
+
+    @lombok.Getter
+    @lombok.Setter
+    @Size(max = 100)
+    private String bestSeason;
+
+    @lombok.Getter
+    @lombok.Setter
+    private com.example.aquaventure.entity.WaveType waveType;
+
+    @lombok.Getter
+    @lombok.Setter
+    @Size(max = 500)
+    private String imageUrl;
+
+    @lombok.Getter
+    @lombok.Setter
+    private java.util.Set<com.example.aquaventure.entity.SkillLevel> skillLevels;
+
 }

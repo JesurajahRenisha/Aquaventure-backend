@@ -114,4 +114,29 @@ public class LessonSlotDto {
     public void setStatus(LessonSlotStatus status) {
         this.status = status;
     }
+
+    @lombok.Getter
+    @lombok.Setter
+    private String availability;
+
+    @lombok.Getter
+    @lombok.Setter
+    private Integer maxCapacity;
+
+    @lombok.Getter
+    @lombok.Setter
+    private Integer bookedParticipants;
+
+    @lombok.Getter
+    @lombok.Setter
+    private String lessonImageUrl;
+
+    @lombok.Getter
+    @lombok.Setter
+    private Integer durationMinutes;
+
+    @lombok.Getter
+    @lombok.Setter
+    private java.math.BigDecimal price;
+
 }

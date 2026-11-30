@@ -34,8 +34,7 @@ public class UpsertLessonRequest {
     @Positive
     private BigDecimal price;
 
-    @NotNull
-    private Currency currency;
+    private Currency currency = Currency.LKR;
 
     @NotNull
     @Positive
@@ -134,4 +133,10 @@ public class UpsertLessonRequest {
     public void setActive(boolean active) {
         this.active = active;
     }
+
+    @lombok.Getter
+    @lombok.Setter
+    @jakarta.validation.constraints.Size(max = 500)
+    private String imageUrl;
+
 }

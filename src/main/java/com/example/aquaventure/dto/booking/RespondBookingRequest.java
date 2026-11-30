@@ -14,4 +14,10 @@ public class RespondBookingRequest {
     public void setNote(String note) {
         this.note = note;
     }
+
+    @lombok.Getter
+    @lombok.Setter
+    @Size(max = 1000)
+    private String reason;
+
 }

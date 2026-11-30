@@ -180,4 +180,89 @@ public class BookingDto {
     public void setCreatedAt(Instant createdAt) {
         this.createdAt = createdAt;
     }
+
+    @lombok.Getter
+    @lombok.Setter
+    private String bookingRef;
+
+    @lombok.Getter
+    @lombok.Setter
+    private Long surferId;
+
+    @lombok.Getter
+    @lombok.Setter
+    private String surferName;
+
+    @lombok.Getter
+    @lombok.Setter
+    private String surferEmail;
+
+    @lombok.Getter
+    @lombok.Setter
+    private String surferPhone;
+
+    @lombok.Getter
+    @lombok.Setter
+    private String surferCountry;
+
+    @lombok.Getter
+    @lombok.Setter
+    private Long lessonId;
+
+    @lombok.Getter
+    @lombok.Setter
+    private com.example.aquaventure.entity.LessonType lessonType;
+
+    @lombok.Getter
+    @lombok.Setter
+    private String lessonImageUrl;
+
+    @lombok.Getter
+    @lombok.Setter
+    private com.example.aquaventure.entity.SkillLevel skillLevel;
+
+    @lombok.Getter
+    @lombok.Setter
+    private Integer durationMinutes;
+
+    @lombok.Getter
+    @lombok.Setter
+    private String locationName;
+
+    @lombok.Getter
+    @lombok.Setter
+    private String rejectionReason;
+
+    @lombok.Getter
+    @lombok.Setter
+    private String cancellationReason;
+
+    @lombok.Getter
+    @lombok.Setter
+    private Instant cancelledAt;
+
+    @lombok.Getter
+    @lombok.Setter
+    private boolean canCancel;
+
+    @lombok.Getter
+    @lombok.Setter
+    private boolean canRate;
+
+    @lombok.Getter
+    @lombok.Setter
+    private boolean hasReceipt;
+
+    @lombok.Getter
+    @lombok.Setter
+    private Integer reviewRating;
+
+    @lombok.Getter
+    @lombok.Setter
+    private String reviewComment;
+
+    @lombok.Getter
+    @lombok.Setter
+    private java.util.List<java.util.Map<String, Object>> timeline;
+
 }
