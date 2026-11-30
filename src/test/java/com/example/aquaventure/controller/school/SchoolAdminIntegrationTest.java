@@ -115,14 +115,22 @@ class SchoolAdminIntegrationTest {
     }
 
     @Test
-    void suspendedSchool_cannotEditProfile() throws Exception {
+    void suspendedSchool_canEditProfileButNotPublishLessons() throws Exception {
         ApprovedSchool school = approvedSchool("Suspend");
         surfSchoolService.suspend(school.schoolId());
 
+        // Providers may fix their profile in any status ...
         mockMvc.perform(put("/api/school/me")
                         .header(HttpHeaders.AUTHORIZATION, auth(school.token()))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"name\":\"Should Not Save\"}"))
+                        .content("{\"name\":\"Updated While Suspended\",\"contactPersonName\":\"Kamal\"}"))
+                .andExpect(status().isOk());
+
+        // ... but cannot publish lessons to surfers until approved again.
+        mockMvc.perform(post("/api/school/me/instructors")
+                        .header(HttpHeaders.AUTHORIZATION, auth(school.token()))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Blocked Instructor\"}"))
                 .andExpect(status().isForbidden());
     }
 
