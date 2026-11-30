@@ -55,6 +55,12 @@ public class DevDataSeeder implements ApplicationRunner {
     private final LessonSlotService lessonSlotService;
     private final EquipmentService equipmentService;
     private final BookingService bookingService;
+    private com.example.aquaventure.repository.LessonSlotRepository lessonSlotRepository;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setLessonSlotRepository(com.example.aquaventure.repository.LessonSlotRepository lessonSlotRepository) {
+        this.lessonSlotRepository = lessonSlotRepository;
+    }
 
     public DevDataSeeder(UserRepository userRepository, SurfSchoolRepository surfSchoolRepository,
                           SurfLocationRepository surfLocationRepository, AuthService authService,
@@ -75,6 +81,10 @@ public class DevDataSeeder implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
+        if (userRepository.existsByEmail("admin@aquaventure.lk")) {
+            log.info("Demo seed data (seed profile) present - skipping dev seed data");
+            return;
+        }
         if (userRepository.existsByEmail(MARKER_SCHOOL_EMAIL)) {
             log.info("Dev seed data already present - skipping");
             return;
@@ -212,6 +222,12 @@ public class DevDataSeeder implements ApplicationRunner {
         completedBookingRequest.setNote("Seed completed booking");
         Long completedBookingId = bookingService.create(surfer.getId(), completedBookingRequest).getId();
         bookingService.accept(school1OwnerId, completedBookingId);
+        // Lessons can only be completed once they have started: move this one into the past first.
+        lessonSlotRepository.findById(slotDtos.get(0).getId()).ifPresent(slot -> {
+            slot.setStartTime(Instant.now().minus(2, ChronoUnit.DAYS));
+            slot.setEndTime(Instant.now().minus(2, ChronoUnit.DAYS).plus(90, ChronoUnit.MINUTES));
+            lessonSlotRepository.save(slot);
+        });
         bookingService.complete(school1OwnerId, completedBookingId);
 
         CreateBookingRequest pendingBookingRequest = new CreateBookingRequest();
