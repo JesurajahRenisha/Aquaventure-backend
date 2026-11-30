@@ -43,16 +43,17 @@ public class SchoolDiscoveryController {
             @RequestParam(required = false) BigDecimal maxPrice,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
             @RequestParam(required = false) String sort,
+            @RequestParam(required = false) String q,
             Pageable pageable) {
         Page<SchoolSummaryPublicDto> page = surfSchoolSearchService.search(
-                locationId, skillLevel, lessonType, minPrice, maxPrice, date, sort, pageable);
+                q, locationId, skillLevel, lessonType, minPrice, maxPrice, date, sort, pageable);
         return ApiResponse.ok(PageResponse.of(page));
     }
 
     @GetMapping("/compare")
     public ApiResponse<List<SchoolCompareDto>> compare(@RequestParam List<Long> ids) {
-        if (ids.size() < 2 || ids.size() > 5) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Provide between 2 and 5 school ids to compare");
+        if (ids.size() < 2 || ids.size() > 3) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Select 2 or 3 schools to compare");
         }
         return ApiResponse.ok(surfSchoolSearchService.compare(ids));
     }

@@ -35,6 +35,14 @@ public class SurfSuitabilityProperties {
         this.advanced = advanced;
     }
 
+    public Threshold forLevel(com.example.aquaventure.entity.SkillLevel level) {
+        return switch (level) {
+            case INTERMEDIATE -> intermediate;
+            case ADVANCED -> advanced;
+            default -> beginner;
+        };
+    }
+
     public static class Threshold {
         private double maxWaveHeightM;
         private double maxWindSpeedKmh;

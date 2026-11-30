@@ -17,24 +17,37 @@ import com.example.aquaventure.exception.ExternalServiceUnavailableException;
 @Service
 public class OpenMeteoSurfConditionProvider implements SurfConditionProvider {
 
-    private static final String MARINE_URL = "https://marine-api.open-meteo.com/v1/marine";
-    private static final String WEATHER_URL = "https://api.open-meteo.com/v1/forecast";
-    private static final int FORECAST_DAYS = 4; // today + next 3 days
+    private static final String DEFAULT_MARINE_URL = "https://marine-api.open-meteo.com/v1/marine";
+    private static final String DEFAULT_WEATHER_URL = "https://api.open-meteo.com/v1/forecast";
 
     private final RestClient restClient;
+    private final String marineUrl;
+    private final String weatherUrl;
+    private final int forecastDays;
 
     public OpenMeteoSurfConditionProvider(RestClient restClient) {
+        this(restClient, DEFAULT_MARINE_URL, DEFAULT_WEATHER_URL, 7);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public OpenMeteoSurfConditionProvider(RestClient restClient,
+                                          @org.springframework.beans.factory.annotation.Value("${app.conditions.marine-url:" + DEFAULT_MARINE_URL + "}") String marineUrl,
+                                          @org.springframework.beans.factory.annotation.Value("${app.conditions.forecast-url:" + DEFAULT_WEATHER_URL + "}") String weatherUrl,
+                                          @org.springframework.beans.factory.annotation.Value("${app.conditions.forecast-days:7}") int forecastDays) {
         this.restClient = restClient;
+        this.marineUrl = marineUrl;
+        this.weatherUrl = weatherUrl;
+        this.forecastDays = forecastDays;
     }
 
     @Override
     @Cacheable(value = CacheConfig.SURF_CONDITIONS_CACHE, key = "#latitude + ':' + #longitude")
     public List<DailyCondition> getConditions(double latitude, double longitude) {
         try {
-            Map<String, Object> marine = fetch(MARINE_URL, latitude, longitude,
+            Map<String, Object> marine = fetch(marineUrl, latitude, longitude,
                     "wave_height,wave_period,wave_direction");
-            Map<String, Object> weather = fetch(WEATHER_URL, latitude, longitude,
-                    "temperature_2m,windspeed_10m,winddirection_10m");
+            Map<String, Object> weather = fetch(weatherUrl, latitude, longitude,
+                    "temperature_2m,windspeed_10m,winddirection_10m,weather_code");
             return merge(marine, weather);
         } catch (RestClientException | ClassCastException | NullPointerException e) {
             throw new ExternalServiceUnavailableException("Surf conditions are temporarily unavailable", e);
@@ -44,7 +57,7 @@ public class OpenMeteoSurfConditionProvider implements SurfConditionProvider {
     @SuppressWarnings("unchecked")
     private Map<String, Object> fetch(String baseUrl, double latitude, double longitude, String hourlyParams) {
         String uri = baseUrl + "?latitude=" + latitude + "&longitude=" + longitude
-                + "&hourly=" + hourlyParams + "&timezone=auto&forecast_days=" + FORECAST_DAYS;
+                + "&hourly=" + hourlyParams + "&timezone=auto&forecast_days=" + forecastDays;
         Map<String, Object> response = restClient.get().uri(uri).retrieve().body(Map.class);
         if (response == null || !(response.get("hourly") instanceof Map)) {
             throw new ExternalServiceUnavailableException("Unexpected response from surf conditions provider");
@@ -61,6 +74,7 @@ public class OpenMeteoSurfConditionProvider implements SurfConditionProvider {
         List<Number> temperature = (List<Number>) weatherHourly.get("temperature_2m");
         List<Number> windSpeed = (List<Number>) weatherHourly.get("windspeed_10m");
         List<Number> windDirection = (List<Number>) weatherHourly.get("winddirection_10m");
+        List<Number> weatherCode = (List<Number>) weatherHourly.get("weather_code");
 
         Map<LocalDate, List<Integer>> indexesByDate = new LinkedHashMap<>();
         for (int i = 0; i < times.size(); i++) {
@@ -70,7 +84,7 @@ public class OpenMeteoSurfConditionProvider implements SurfConditionProvider {
 
         List<DailyCondition> result = new ArrayList<>();
         for (Map.Entry<LocalDate, List<Integer>> entry : indexesByDate.entrySet()) {
-            if (result.size() >= FORECAST_DAYS) {
+            if (result.size() >= forecastDays) {
                 break;
             }
             List<Integer> idx = entry.getValue();
@@ -81,24 +95,50 @@ public class OpenMeteoSurfConditionProvider implements SurfConditionProvider {
                     avg(waveDirection, idx),
                     avg(windSpeed, idx),
                     avg(windDirection, idx),
-                    avg(temperature, idx)));
+                    avg(temperature, idx),
+                    mostSevere(weatherCode, idx)));
         }
         return result;
+    }
+
+    /** The most significant WMO weather code during daylight-ish hours (6:00–18:00) of the day. */
+    private Integer mostSevere(List<Number> values, List<Integer> indexes) {
+        if (values == null) {
+            return null;
+        }
+        Integer worst = null;
+        for (int n = 0; n < indexes.size(); n++) {
+            int i = indexes.get(n);
+            if (i >= values.size() || values.get(i) == null || (indexes.size() == 24 && (n < 6 || n > 18))) {
+                continue;
+            }
+            int code = values.get(i).intValue();
+            if (worst == null || code > worst) {
+                worst = code;
+            }
+        }
+        return worst;
     }
 
     private double max(List<Number> values, List<Integer> indexes) {
         double max = Double.NEGATIVE_INFINITY;
         for (int i : indexes) {
-            max = Math.max(max, values.get(i).doubleValue());
+            if (values != null && i < values.size() && values.get(i) != null) {
+                max = Math.max(max, values.get(i).doubleValue());
+            }
         }
-        return max;
+        return max == Double.NEGATIVE_INFINITY ? 0 : max;
     }
 
     private double avg(List<Number> values, List<Integer> indexes) {
         double sum = 0;
+        int count = 0;
         for (int i : indexes) {
-            sum += values.get(i).doubleValue();
+            if (values != null && i < values.size() && values.get(i) != null) {
+                sum += values.get(i).doubleValue();
+                count++;
+            }
         }
-        return sum / indexes.size();
+        return count == 0 ? 0 : sum / count;
     }
 }
